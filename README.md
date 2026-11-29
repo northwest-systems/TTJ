@@ -76,14 +76,14 @@ flowchart LR
 - [定義] **揮発性 Handoff と長期知識**：短期の引き継ぎは Task 内側の揮発性の申し送り一覧 `handoffs`（`project.tasks[].handoffs`、Task 完了時に消去）、長期知識は Project の `knowledges`（`project.knowledges[]`：`active`・`supersed`）に分ける。
   - [必須] Handoff 消失でも正式履歴を失わず、無関係な Ticket の並列実行を遮らない。
   - [必須] Knowledge 本体は `Project.knowledges[]` に保管し、Ticket の `knowledges[]` に同じ Project の Knowledge ID を指定する。セッション開始・作業継続・担当交代では、その Ticket が参照する active な Knowledge と、関係する Handoff をまとめて渡す。Task の保管用参照は配下 Ticket へ継承しない。理由は Knowledge 本文に記載し、誤字は現行版を update、内容の世代更新は原則 supersede とする。
-- [定義] **[規格本文](docs/specification.md)**：TTJ v1.2.0 作業規則の正本。
-- [定義] **[JSON参照形式](docs/json-format.md)**：項目ごとの記入方法と例。
-- [定義] **[代表ユースケースとサンプルパターン（UC-01〜UC-10）](docs/use-cases.md)**：代表的な10場面における状態遷移と JSON サンプルパターン。
+- [定義] **[規格本文](docs/1.2.0/specification.md)**：TTJ v1.2.0 作業規則の正本。
+- [定義] **[JSON参照形式](docs/1.2.0/json-format.md)**：項目ごとの記入方法と例。
+- [定義] **[代表ユースケースとサンプルパターン（UC-01〜UC-10）](docs/1.2.0/use-cases.md)**：代表的な10場面における状態遷移と JSON サンプルパターン。
 - [定義] **[TTJ Skill](skills/ttj/SKILL.md)**：LLM が規格を適用する手順。
   - [任意] `skills/ttj` 全体を利用環境の Skill 配置先へコピーする。
   - [必須] コピーする場合は用途別の references も含める。SKILL.md は入口と共通ルールだけを持ち、作業に対応する短い Markdown だけを読む。
-  - [定義] 規格本文・JSON 参照形式・利用例の全文は docs に配置し、スキルには複製しない。
+  - [定義] 規格本文・JSON 参照形式・利用例の全文は docs/1.2.0 に、移行ガイドは docs/migrations に配置し、スキルには全文を複製しない。
   - [禁止] Skill 単独で永続化・排他・外部副作用防止を保証したと称する。
-- [定義] **[v1.2.0 変更点](docs/migration-1.2.0.md)**：TTJ 1.1.0 からの変更と移行方法。
-- [定義] **[v1.1.0 変更点](docs/migration-1.1.0.md)**：TTJ 1.0.0 から 1.1.0 への追加・削除・変更点の一覧。
+- [定義] **[v1.2.0 変更点](docs/migrations/1.2.0.md)**：TTJ 1.1.0 からの変更と移行方法。
+- [定義] **[v1.1.0 変更点](docs/migrations/1.1.0.md)**：TTJ 1.0.0 から 1.1.0 への追加・削除・変更点の一覧。
 - [定義] **ライセンス**：[Apache-2.0](LICENSE)。
