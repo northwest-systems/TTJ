@@ -49,7 +49,7 @@ flowchart LR
 - [必須] **ID 自動採番形式**：Project・Task・Ticket・Job・Run は各接頭辞と英数字6桁または8桁の系列、1始まりの正の連番を使う。新規 Worker は `wkr-<固有の英数字9桁>` とする。
 - [必須] **Worker**：作業の責任主体を id と name で識別する。Ticket の担当は worker_id で表す。
   - [禁止] `owner_type` の必須化や、Worker 種別による状態遷移の分岐。
-  - [必須] 単一 Owner 原則により Project / Task の状態の最終確定者を単一 Owner に固定する。
+- [必須] Project・Task の状態の最終確定は、その操作の権限を持つ主体が行う。
 - [必須] **Project**：ルートの単一オブジェクト `project` として `id`（接頭辞 `pj-`）と意味の分かる `name` を持つ（任意で `knowledges`・`tasks` を保持）。
   - [任意] リポジトリを伴わない作業にも使う。
 - [定義] **目標**：Task は必須の `title` で識別し、成果の合否は `criteria` で判定する。Ticket・Job の `objective` は「達成したいこと」。
