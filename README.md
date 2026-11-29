@@ -71,7 +71,7 @@ flowchart LR
   - [必須] 継続前に以前の Run の実状態と停止・安全条件を確認する。会話の切断だけでは Ticket を閉じず、同じ未完了 Job から続ける。
 - [定義] **揮発性 Handoff と長期知識**：短期の引き継ぎは Task 内側の揮発性の申し送り一覧 `handoffs`（`project.tasks[].handoffs`、Task 完了時に消去）、長期知識は Project の `knowledges`（`project.knowledges[]`：`active`・`supersed`）に分ける。
   - [必須] Handoff 消失でも正式履歴を失わず、無関係な Ticket の並列実行を遮らない。
-  - [必須] Knowledge 本体は `Project.knowledges[]` に保管し、Ticket の `knowledges[]` に同じ Project の Knowledge ID を指定する。セッション開始・作業継続・担当交代では、その Ticket が参照する active な Knowledge と、関係する Handoff をまとめて渡す。Task の保管用参照は配下 Ticket へ継承しない。理由は Knowledge 本文に記載し、誤字は現行版を update、内容の世代更新は原則 supersede とする。
+  - [必須] Knowledge 本体は `Project.knowledges[]` に保管し、Ticket の `knowledges[]` に同じ Project の Knowledge ID を指定する。セッション開始・作業継続・担当交代では、その Ticket が参照する active な Knowledge と、関係する Handoff を、文字列配列 `context` にまとめて渡す。Task の保管用参照は配下 Ticket へ継承しない。理由は Knowledge 本文に記載し、誤字は現行版を update、内容の世代更新は原則 supersede とする。
 - [定義] **[規格本文](docs/1.2.0/specification.md)**：TTJ v1.2.0 作業規則の正本。
 - [定義] **[JSON参照形式](docs/1.2.0/json-format.md)**：項目ごとの記入方法と例。
 - [定義] **[代表ユースケースとサンプルパターン（UC-01〜UC-10）](docs/1.2.0/usecases/README.md)**：代表的な10場面における状態遷移と JSON サンプルパターン。
