@@ -17,7 +17,8 @@
 - 1 Ticket・1 Session でレビュー依頼、結果受領、同じ完了条件内の修正・検証まで扱う。初回で承認されたら Ticket の処理を終了する。Task の成果達成は完了条件に照らして別に判定する。
 - 差し戻しの受領時に限り、範囲内の修正 Job を Ticket の末尾へ1回まとめて追加できる。同じ受領の再送には元の結果を返し、別の2回目は拒否する。
 - レビュー依頼を記録した Ticket は `review.job_id` を保持し、結果受領後に `review.outcome` を保持する。再レビューは同じ Task の別 Session に属する後続 Ticket で行い、`rereview_of` に修正元 Ticket を指定する。再レビュー依頼は後続 Ticket の最初の作業操作とする。
-- コマンド実行時の Run 記録は任意で、Job 内の通算回数に一律の上限は設けない。担当 Session は Run がなくても Job の状態を変更できる。
+- Run 記録は任意で、Core はコマンドかどうかを判別しない。担当 Session は Run の有無にかかわらず Ticket・Job の状態を更新できる。Task の最終確定は単一 Owner が行う。
+- 最小作業単位は Job とする。進捗率・進捗メッセージ・現在作業の別入力と `run.progress` は廃止し、表示・通知には Job の状態と作業定義を使う。旧進捗データは保管し、現行表示には使わない。
 
 ## 申し送り
 
@@ -28,8 +29,9 @@
 
 ## 作業に適用する Knowledge
 
-- 同じ Project の適用先 Task ID・Ticket ID は `Knowledge.applies_to` に記録する。
-- Task の作業にはその Task の `active` 項目を渡す。Ticket・Job の作業には対象 Ticket と親 Task に紐づく `active` 項目を渡す。
+- Knowledge 本体は `Project.knowledge[]` に保管する。Ticket は `knowledges[]` に同じ Project の Knowledge ID 参照を持ち、Knowledge 自身は適用先参照を持たない。
+- セッション開始、作業継続、担当交代では、指定 Ticket の `knowledges[]` が参照する `active` の Knowledge と、その Ticket に紐づくか宛てられた Handoff だけを一度に渡す。
+- 既存の Task 紐づけは保存するが、配下の全 Ticket に自動展開しない。Task の `knowledges[]` は保管・管理用に残す。
 - 適用先が未指定の旧データは保管し、個別取得や管理一覧で確認できる。作業に使う既存項目には、適用先を明示する。
 
 ## スキルの参照方法
@@ -38,4 +40,12 @@
 
 ## TTJCore を使った移行
 
-TTJCore は 1.1.0 の文書と既存 DB を読み込める。新規エクスポートは 1.2.0 になり、1.1.0 の RPC 要求には同じ版で応答する。実装の検証結果と起動・プロファイル管理などの Core 側の変更は [TTJCore PR #8](https://github.com/northwest-systems/TTJCore/pull/8) を参照する。
+TTJCore の新規エクスポートは 1.2.0 になる。RPC の版交渉とレコード形式の変換は別で、旧フィールドを持つ文書・DB の自動移行は行わない。実装の検証結果と起動・プロファイル管理などの Core 側の変更は [TTJCore PR #8](https://github.com/northwest-systems/TTJCore/pull/8) を参照する。
+
+## Task と Knowledge の旧フィールド
+
+- Task の `objective` は廃止し、空でない `title` を必須にする。成果の合否は、証拠から一意に判定できる `criteria` で評価する。旧データを移行する際は `objective` の全文を `title` に引き継ぐ。両方が存在して異なる場合は利用者が確認し、情報を失わない形で題名を確定する。
+- Knowledge の `basis` は廃止する。理由・根拠・出典は `content` に記載する。旧データを移行する際は `basis` の全文を本文へ移し、元の本文も保持する。
+- 誤字など意味を変えない訂正は現行の `active` 版を update する。内容の世代更新は原則 supersede とし、旧版を残す。置換済みの `supersed` 版は本文・適用先・表示・状態を更新できない。
+- 現行の Core 入出力は `title`・`content`・Ticket の `knowledges[]` を使う。旧 `objective`・`basis`・`applies_to` の自動変換は提供しない。移行時は既存 ID・参照を保ち、旧 `applies_to` の Ticket 参照を各 Ticket の `knowledges[]` へ、Task 参照を各 Task の `knowledges[]` へ移す。Task 参照を配下 Ticket へ展開しない。
+- 移行前に既存 DB と JSON のコピーを保存し、変換した文書を一時プロファイルへ import する。Task の題名・Knowledge の理由の保持と、各 Ticket の snapshot に他 Ticket の Knowledge・Handoff が混ざらないことを確認する。

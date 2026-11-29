@@ -24,7 +24,7 @@ metadata:
 | 作業の起票、担当や範囲の確認 | 計画 | 第2節から第4節 |
 | 依存、状態変更、終了の判定 | 実行と終了 | 第5節から第7節 |
 | レビュー、差し戻し、再レビュー | 計画のレビュー規則、Handoff と長期知識 | 第4節、第9.1節 |
-| コマンド実行の記録、停止、再試行 | 実行と終了、停止・再試行・再開不可時の新規 Ticket 引き継ぎ | 第8節 |
+| 実行の記録、停止、再試行 | 実行と終了、停止・再試行・再開不可時の新規 Ticket 引き継ぎ | 第8節 |
 | 申し送り、知識の記録や参照 | Handoff と長期知識 | 第9節 |
 
 JSON を作成・編集・検証するときは [JSON 参照形式](references/json-format.md) の対象レコードの節を読む。具体例が必要なときは [利用例](references/use-cases.md) の該当ケースを選ぶ。
@@ -34,9 +34,9 @@ JSON を作成・編集・検証するときは [JSON 参照形式](references/j
 - [必須] **目標と主体確認**：Project・Task・Worker・Session を確認する。
   - [必須] Project の `id`（接頭辞 `pj-`）・`name`、Worker の `id`（接頭辞 `wkr-`）・`name`、Session の `id`（接頭辞 `ssn-`）・`worker_id` で対象と作業主体・実行単位を識別できるようにする。
   - [必須] Project・Task・Ticket・Job・Run の ID は `<接頭辞>-<英数字6桁または8桁>-<正の連番>` とする。新規 Worker は `wkr-<固有の英数字9桁>`、新規 Session は `ssn-<Worker ID>-<Worker 内の正の連番>` とする。連番は1始まりで先頭にゼロを付けない。例は `wkr-01234abcd` と `ssn-wkr-01234abcd-10`。既存の Worker・Session ID は保持する。
-  - [必須] 既存の作業と、対象 Task・Ticket に適用する採用中（`active`）の知識を先に読み、結果を左右する不足だけを質問する。Ticket の作業では親 Task の適用知識も確認する。
+  - [必須] セッション開始・通常の作業継続・担当交代では、指定 Ticket の `knowledges[]` が参照する `active` の Knowledge と、その Ticket に紐づくか宛てられた Handoff を一度に読む。Knowledge 本体は `Project.knowledge[]` に保管し、親 Task の参照は Ticket へ自動配布しない。結果を左右する不足だけを質問する。
   - [禁止] Project をリポジトリに限定する。
-- [必須] **記入**：Task・Ticket・Job すべての `objective` に「達成したいこと」を書く。
+- [必須] **記入**：Task は空でない `title` を必須とし、成果の合否を `criteria` で判定する。Ticket・Job の `objective` に「達成したいこと」を書く。
   - [必須] Task・Job の `criteria` は1件以上とし、確認対象と合格になる状態を書く。同じ証拠から判定者によらず合否を出せるようにする。証拠には目視確認や承認記録も使える。
   - [任意] 期限が指定されている場合だけ、Task の `deadline` にタイムゾーン付き ISO 8601 日時を記録する。
   - [禁止] 未指定の期限を作る、または期限を Ticket・Job へ転記する。
@@ -73,7 +73,7 @@ JSON を作成・編集・検証するときは [JSON 参照形式](references/j
   - [禁止] 同じ Worker であることを理由に、対象 Ticket の `session_id` と異なる別 Session による無断実行を許可する。
   - [禁止] `Ticket.exclusions` に記載された対象外・除外事項の作業を行う。
   - [必須] 同一 Ticket・同一 Session 内の通常再試行および（Job 単独中止後の）後続 Job 開始では、前の Run を閉鎖した上で停止確認または安全条件を確認してから新しい `Run` を開始する（残存副作用の疑いがあれば停止確認・復旧まで開始禁止）。
-- [任意] **コマンドの Run 記録**：各 `Job` オブジェクトの内部フィールド `runs: [ ... ]`（`tickets[].jobs[].runs[]`：未実行等の空配列時は `[]` または記載省略）に、コマンドの実行試行の正本として `Run`（`id`: `run-*`, `started`, 終了時の `ended` / `result`, `waiting` 時の `wait`）を記録する。
+- [任意] **任意の Run 記録**：各 `Job` オブジェクトの内部フィールド `runs: [ ... ]`（`tickets[].jobs[].runs[]`：未実行等の空配列時は `[]` または記載省略）に、実行試行の正本として `Run`（`id`: `run-*`, `started`, 終了時の `ended` / `result`, `waiting` 時の `wait`）を記録する。
   - [必須] Job 内の通算回数に一律の上限を設けない。担当 Session は Run なしでも状態を変更できる。
   - [禁止] `Run` を `Job` の外に配置する、または親参照を重複記載する。
   - [禁止] 同じ Ticket の別 Job を同時実行する、複数の Run を同時に稼働させる、または同じ試行の再送を二重登録する。
@@ -113,15 +113,17 @@ JSON を作成・編集・検証するときは [JSON 参照形式](references/j
 - [必須] **課題対応**：ブロックされた課題の修復、別 Worker への依頼、差し戻し修正はいずれも通常の新 Ticket にし、`refs` で元 Ticket を参照する。
   - [必須] 元 Ticket が継続可能なら、正本に記録した解除条件に基づき実際の課題解消を確認してから再開する（別 Ticket 完了だけで自動解除しない）。
 
+最小作業単位は Job とし、進捗率・進捗メッセージ・現在作業を別途記入しない。Core は Run の実行がコマンドかどうかを判別せず、担当 Session は Run の有無にかかわらず Ticket・Job の状態を更新する。
+
 ## Handoff と長期知識
 
 - [必須] **揮発性 Handoff**：`handoffs` は `Task` オブジェクト内（`project.tasks[].handoffs`）の揮発性の申し送り配列として扱い（逆参照の `task_id` は持たない）、作業途中の文脈・停止位置・ブロッカーを共有する。作業継続や担当交代で受け手が決まった場合は、同じ Task の Ticket を `target_ticket_id` に記録する。Task 完了時には揮発性 Handoff を消去し、恒久的な知見のみを `Project.knowledge` へ昇格させる。
   - [必須] Task 参照権限を持つ複数 Session による同時閲覧を許可し、閲覧権限と実行権限を厳格に分離する。
   - [禁止] Handoff を正式履歴・成果物・再開条件の正本にする、Handoff にコマンド実行機能を持たせる、または Handoff によって無関係な Ticket を直列化する。
   - [必須] Handoff が消失・破棄されても Task・Ticket・Job・中止理由・Artifact・正本 `resume`・Run・管理履歴が失われず、正本から再開判断と再生成ができる構成を保つ。
-- [必須] **長期知識**：Project の `knowledge`（`project.knowledge[]`）に再利用する内容（`content`）と根拠（`basis`）を残す。
+- [必須] **長期知識**：Project の `knowledge`（`project.knowledge[]`）に再利用する内容と根拠・判断理由・出典を本文（`content`）に残す。Ticket は `knowledges[]` に同じ Project の Knowledge ID を保持する。Task の `knowledges[]` は保管・管理用で、配下 Ticket へ継承しない。
   - [必須] 状態は `active`・`supersed` の2値（v1.0.0 の綴りを維持）とし、新規記録は未指定でも `active` にする。
   - [必須] 予定も現在の知識として `active` に記録し、通常は `active` だけを参照し、振り返り・再発障害確認では `supersed` も読む。
-  - [必須] 使わなくなった知識は理由を残して `supersed` にし、訂正は `supersedes` 付きの新規記録とする。
+  - [必須] 誤字は現行版を update し、内容の世代更新は原則 `supersedes` 付きの新規記録とする。置換済みの `supersed` 版は更新しない。新版を採用する Ticket の `knowledges[]` は明示的に更新する。
 - [必須] **点検**：7種の自動採番 ID 形式、配列・単一オブジェクトの原則に基づく `project.tasks[]`（`project` は単一オブジェクト）とルート `tickets[].jobs[].runs[]`（`Ticket.task_id` 必須）の分離スキーマと省略規則およびファイル分割対応（`Task` 内の `tickets` 保持・逆参照 `Task.project`・`Handoff.task_id` および `Ticket.jobs` の ID 配列分離の廃止）、単一 Owner 原則、Ticket の `worker_id`・`session_id` 固定、`status`/`result` 分離、未解決待機辺を含む依存循環禁止、再開不可・差し戻し時の新規 Ticket 起票、揮発性 Handoff の Task 完了時消去と `Project.knowledge` への昇格、禁止事項、Worker 非依存性を確認する。
   - [必須] 計画・実行済みの事実・管理情報・未確認事項を分けて報告する。
