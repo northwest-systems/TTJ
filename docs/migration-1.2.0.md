@@ -29,7 +29,7 @@
 
 ## 作業に適用する Knowledge
 
-- Knowledge 本体は `Project.knowledge[]` に保管する。Ticket は `knowledges[]` に同じ Project の Knowledge ID 参照を持ち、Knowledge 自身は適用先参照を持たない。
+- Knowledge 本体は `Project.knowledges[]` に保管する。Ticket は `knowledges[]` に同じ Project の Knowledge ID 参照を持ち、Knowledge 自身は適用先参照を持たない。
 - セッション開始、作業継続、担当交代では、指定 Ticket の `knowledges[]` が参照する `active` の Knowledge と、その Ticket に紐づくか宛てられた Handoff だけを一度に渡す。
 - 既存の Task 紐づけは保存するが、配下の全 Ticket に自動展開しない。Task の `knowledges[]` は保管・管理用に残す。
 - 適用先が未指定の旧データは保管し、個別取得や管理一覧で確認できる。作業に使う既存項目には、適用先を明示する。
