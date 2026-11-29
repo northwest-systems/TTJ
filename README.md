@@ -52,17 +52,17 @@ flowchart LR
 - [必須] Project・Task の状態の最終確定は、その操作の権限を持つ主体が行う。
 - [必須] **Project**：ルートの単一オブジェクト `project` として `id`（接頭辞 `pj-`）と意味の分かる `name` を持つ（任意で `knowledges`・`tasks` を保持）。
   - [任意] リポジトリを伴わない作業にも使う。
-- [定義] **目標**：Task は必須の `title` で識別し、成果の合否は `criteria` で判定する。Ticket・Job の `objective` は「達成したいこと」。
+- [必須] Task・Ticket・Job は空でない題名 `title` を持つ。Task・Job の目的と完了条件は `criteria` で示し、Ticket は配下 Job で作業計画と終了を扱う。
 - [必須] **Task**：`project.tasks[]` の要素として `id`（接頭辞 `tsk-`）・`title`・`criteria` を持つ長寿命の成果目標（任意で `status`・`deadline`・`resume`・`handoffs` を保持。`tickets` はルート直下の `tickets[]` に分離されるため `Task` 内には持たない）。
   - [任意] 期限がある場合だけ `deadline` をタイムゾーン付き ISO 8601 日時で記載する。
   - [禁止] 修正・再実行による Ticket 増加で Task を増殖させる、または完了 Ticket 数のみで達成率を決める。
-- [必須] **Ticket**：ルート `tickets[]` の要素として `id`（接頭辞 `tkt-`）・`task_id`（所属する親 Task の ID `tsk-*`）・`worker_id`・`objective`・`jobs`（`Job` オブジェクトの配列、空配列時は省略可）を持つ、単一 Worker 担当・一方向進行の作業単位。
+- [必須] **Ticket**：ルート `tickets[]` の要素として `id`（接頭辞 `tkt-`）・`task_id`（所属する親 Task の ID `tsk-*`）・`worker_id`・`title`・`jobs`（`Job` オブジェクトの配列、空配列時は省略可）を持つ、単一 Worker 担当・一方向進行の作業単位。
   - [任意] その Ticket でやらないこと（対象外・除外事項）を `exclusions`（文字列の配列、空配列時は省略可）に明記して認識すり合わせ精度を高め、実行時は対象外作業を行わない（`Job` には置かない）。
   - [禁止] 複数担当、Job ごとの個別担当、同一 Ticket の `worker_id` 変更、Ticket 独自の `criteria`、終端 Ticket の再開。作成済みの Job 列は固定する。
   - [必須] 会話・接続の切断だけを理由に Ticket・Job を作り直さない。同じ担当 Worker が既存の成果・状態・停止位置から継続する。
   - [必須] 全 Job が `completed` または `canceled` になれば `completed` に集約し、Ticket 自身がキャンセル済みなら `canceled` と `cancel_reason` を維持する。
   - [定義] 次 Ticket が未作成でも終了済み Ticket をアーカイブできる。
-- [必須] **Job**：`tickets[].jobs[]` の要素として `id`（接頭辞 `job-`）・`objective`・`criteria`（任意で `instructions`・`status`・`result`・`artifacts`・`resume`・`runs`）を持つ最小実行単位。
+- [必須] **Job**：`tickets[].jobs[]` の要素として `id`（接頭辞 `job-`）・`title`・`criteria`（任意で `instructions`・`status`・`result`・`artifacts`・`resume`・`runs`）を持つ最小実行単位。
   - [必須] 進行状態 `status` と業務結果 `result`（`approved`・`changes_requested`・`passed`・`failed` 等）を分離する。
   - [禁止] 独立した `Request` オブジェクト、子 Job、複雑なワークフロー構造、種別ごとの Job 分類。
 - [任意] **実行依存と情報共有参照**：実行依存 `depends`（循環禁止）と、成果物・中止理由・派生関係等を共有する `refs` を明確に区別する。
