@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TTJ 2.0.0 ドキュメント一覧</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 24px;font-family:"Hiragino Kaku Gothic ProN","Meiryo","Segoe UI",sans-serif;background:#f8fafc;color:#0f172a;line-height:1.7}
+main{max-width:860px;margin:0 auto;background:#ffffff;border:2px solid #cbd5e1;padding:32px}
+h1{margin:0 0 8px;font-size:26px}
+.sub{margin:0 0 24px;color:#475569;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+a.card{display:block;padding:16px 18px;border:2px solid #cbd5e1;border-left:5px solid #2563eb;text-decoration:none;color:#0f172a;background:#ffffff}
+a.card:hover{background:#eff6ff;border-color:#2563eb}
+.card strong{display:block;font-size:16px;margin-bottom:4px}
+.card span{display:block;font-size:14px;color:#475569}
+.meta{margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:13px;color:#475569}
+.meta a{color:#1d4ed8}
+</style>
+</head>
+<body>
+<main>
+  <h1>TTJ 2.0.0 ドキュメント</h1>
+  <p class="sub">Task–Ticket–Job 管理規格 v2.0.0 の図解ガイドおよび仕様ドキュメント一覧です。</p>
+  <div class="grid">
+    <a class="card" href="./2.0.0/objects-guide.html">
+      <strong>TTJ 2.0.0 オブジェクト図解ガイド（HTML）</strong>
+      <span>10オブジェクトの構造・関係・7状態フローを図解でまとめたビジュアルガイド。</span>
+    </a>
+    <a class="card" href="https://github.com/northwest-systems/TTJ/blob/main/docs/2.0.0/specification.md">
+      <strong>TTJ 2.0.0 規格本文（specification.md）</strong>
+      <span>TTJ 2.0.0 作業規則・データモデル・状態遷移の正本仕様。</span>
+    </a>
+    <a class="card" href="https://github.com/northwest-systems/TTJ/blob/main/docs/2.0.0/json-format.md">
+      <strong>TTJ 2.0.0 JSON 参照形式（json-format.md）</strong>
+      <span>交換スキーマと各オブジェクトの項目定義・ファイル分割形式。</span>
+    </a>
+    <a class="card" href="https://github.com/northwest-systems/TTJ/blob/main/docs/2.0.0/usecases/README.md">
+      <strong>代表ユースケース一覧（UC-01〜UC-10）</strong>
+      <span>基本実行・引き継ぎ・レビュー・待機・再試行・整理などの実例パターン。</span>
+    </a>
+    <a class="card" href="https://github.com/northwest-systems/TTJ/blob/main/docs/migrations/2.0.0.md">
+      <strong>v1.2.0 → v2.0.0 移行ガイド（migrations/2.0.0.md）</strong>
+      <span>フィールド名統一・Handoff 移設・Artifact 昇格・Finding 追加などの破壊的変更一覧。</span>
+    </a>
+  </div>
+  <div class="meta">
+    リポジトリ：<a href="https://github.com/northwest-systems/TTJ">northwest-systems/TTJ</a>
+  </div>
+</main>
+</body>
+</html>

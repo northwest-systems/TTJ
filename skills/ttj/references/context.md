@@ -2,12 +2,13 @@
 
 セッション開始、通常の作業継続、担当交代で読む。
 
-- 一つの文字列配列 `context` を読む。指定 Ticket が参照する active な Knowledge の本文と、その Ticket に紐づくか宛てられた Handoff の内容が入る。Job を指定した場合の申し送りは、Ticket 共通分、指定 Job の分、Ticket 宛ての分が対象。
-- 親 Task の `knowledges[]` は保管・管理用であり、配下 Ticket の作業文脈へ継承しない。無関係な Ticket の文脈、未採用・置換済みの知識を自動で追加しない。
+- 指定 Ticket が参照する active な `Knowledge`（`Ticket.knowledges[]`）の本文と、受け取る側の `Ticket.handoff`（`content`, `updated`）を作業文脈として読む。
+- 親 Task の `knowledges[]` は保管・管理用であり、配下 Ticket の作業文脈へ継承しない。無関係な Ticket の文脈や `replaced`（置換済み）の知識・成果物を自動で追加しない。
 - 対象が未確定なら Ticket を特定する。既存の作業と文脈を確認し、結果を左右する不足だけを質問する。
-- Handoff は `Task.handoffs[]` に保持する。`current_ticket_id`・`current_job_id` で対象、受け手が決まったら同じ Task の `target_ticket_id` を記録する。個別の受領は `received_by_ticket_id` で記録し、宛先があれば一致させる。
-- Handoff には文脈・停止位置・注意点を残す。複数の受け渡し待ちを別要素として保持し、他 Ticket の申し送りを上書きしない。旧単数 `handoff` は1件として読み取る。
-- 再開条件・結果・成果物・中止理由の正本は `resume`・`depends`・`Run.wait`・`result`・`artifacts`・`cancel_reason`・管理履歴に保存する。Handoff だけに残さない。
-- Handoff の閲覧権限を実行権限と同一視せず、無関係な Ticket の並列実行を Handoff によって遮らない。Task 完了時は Handoff を消去し、再利用する知見だけを Knowledge へ選別して保存する。
+- `Handoff` は ID を持たず、受け取る側の `Ticket.handoff` に単一オブジェクト（`{ content, updated }`）として保持する。前 Ticket との関連は `Ticket.refs`（`{ ticket, kind?, note? }`）で表す。
+- `Ticket.handoff.content` には現在の文脈・停止位置・注意点・把握している障害を簡潔にまとめる。他 Ticket の `handoff` を上書きしない。
+- 再開位置・依存・待機・結果・納品物・証拠・中止理由の正本は `Job.resume`・`Ticket.depends`・`Run.wait`・`result`・`Task.artifacts`・`Job.evidence`・`Ticket.reason`・管理履歴に保存する。`Ticket.handoff` だけに残さない。
+- `Ticket.handoff` の閲覧権限を実行権限と同一視せず、別 Ticket に `handoff` が残っていても無関係な Ticket の並列実行を遮らない。
+- 受け取り作業や Task の完了時には揮発性の `Ticket.handoff` を消去（省略）し、再利用する知見は `Knowledge`（`knw-*`）、成果物は `Artifact`（`art-*`）、別件の課題・提案は `Finding`（`fnd-*`）として `Project` 配下に残す。
 
-担当外 Worker への移行は [復旧と引き継ぎ](recovery.md)、Knowledge の変更は [Knowledge](knowledge.md) を読む。
+担当外 Worker への移行は [復旧と引き継ぎ](recovery.md)、長期資産の更新は [長期資産（Knowledge・Artifact・Finding）](knowledge.md) を読む。
